@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sorry, darling ko</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Nanum+Pen+Script&display=swap">
+<style>
+/* Layout: small things on a red desk. A taped note for the password, a worn envelope, then a lined notebook page written in blue pen.
+   One deliberate look (red desk), so no dark-mode variants. */
+:root {
+  --red: #b51f29;
+  --paper: #fbf9f3;
+  --line: #bcd0e2;
+  --margin: #e8a3a3;
+  --ink: #1d2a5c;
+  --on-red: #fff0ee;
+  --tape: rgba(238, 222, 176, 0.8);
+  --env: #f2ebdf;
+  --env-side: #ebe2d4;
+  --env-edge: #c9baa7;
+  --stem: #2f6f47;
+  --leaf: #4d9a63;
+  --f-coral: #ec6a52;
+  --f-pink: #f293a8;
+  --f-butter: #f6c846;
+  --f-white: #fffefb;
+  --f-heart: #d0892f;
+  --wrap: #c7343d;
+  --wrap-2: #dc5660;
+  --ribbon: #fff3ef;
+  --lh: 1.9rem;
+  --hand: "Covered By Your Grace", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --pen: "Nanum Pen Script", "Covered By Your Grace", "Segoe Print", cursive;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--red);
+  color: var(--on-red);
+  font-family: var(--hand);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+/* paper grain over the red */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  z-index: 50;
+}
+::selection { background: var(--ink); color: var(--paper); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.defs { position: absolute; width: 0; height: 0; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.screen > * { margin: auto; }
+.fade-in { animation: fadeIn 0.5s ease both; }
+.leave { animation: leave 0.5s ease both; }
+@keyframes fadeIn { from { opacity: 0.001; } to { opacity: 1; } }
+@keyframes leave { to { opacity: 0; transform: translateY(18px); } }
+
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+
+/* Password note */
+.note {
+  position: relative;
+  width: 15.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.6rem 1.3rem 1rem;
+  transform: rotate(-1.8deg);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15), 0 8px 16px rgba(60, 0, 6, 0.3);
+}
+.tape {
+  position: absolute; top: -0.6rem; left: 50%;
+  width: 4.6rem; height: 1.3rem;
+  transform: translateX(-50%) rotate(2.5deg);
+  background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.note-title { font-size: 1.55rem; line-height: 1.2; margin: 0 0 1rem; }
+.note label { display: block; font-size: 1.05rem; color: #4c5788; }
+.note input {
+  display: block; width: 100%;
+  background: transparent; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 1.4rem;
+  padding: 0.1rem 0;
+}
+.note input:focus-visible { outline: none; border-bottom-width: 2.5px; }
+.err { min-height: 1.5rem; margin: 0.35rem 0 0.2rem; font-size: 1.1rem; color: var(--red); }
+.go {
+  display: block; margin-left: auto;
+  background: none; border: 0;
+  font-size: 1.55rem;
+  color: var(--ink);
+  text-decoration: underline wavy var(--red);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+  cursor: pointer;
+  padding: 0.1rem 0.2rem;
+}
+.go:disabled { opacity: 0.5; cursor: default; }
+
+/* Envelope */
+.env-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding-block: 1.5rem; }
+.env {
+  position: relative;
+  width: min(78vw, 280px);
+  aspect-ratio: 3 / 2;
+  perspective: 1100px;
+  background: none; border: 0; padding: 0;
+  cursor: pointer;
+  margin-top: 3.2rem;
+  transform: rotate(1.2deg);
+}
+.env:focus-visible { outline: 2px dashed var(--on-red); outline-offset: 8px; }
+.env > * { position: absolute; }
+.env-back {
+  inset: 0;
+  background: repeating-linear-gradient(45deg, #b8363f 0 5px, #a42d36 5px 10px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 10px 18px rgba(60, 0, 6, 0.4);
+}
+.env-letter {
+  left: 7%; right: 7%; top: 7%; height: 86%;
+  background: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 17px, var(--line) 17px 18px);
+  z-index: 1;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+  padding: 0.4rem 0.8rem;
+  color: var(--ink);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  text-align: left;
+}
+.env.open .env-letter { transform: translateY(-40%); transition-delay: 0.45s; }
+.env-front { inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+.flap {
+  inset: 0; width: 100%; height: 100%;
+  z-index: 3;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s ease, z-index 0s linear 0.35s;
+  pointer-events: none;
+}
+.face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; backface-visibility: hidden; }
+.f-back { transform: rotateY(180deg); }
+.env.open .flap { transform: rotateX(180deg); z-index: 0; }
+.sticker {
+  left: 50%; top: 55%;
+  width: 14%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  z-index: 4;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.sticker svg { display: block; width: 100%; height: auto; overflow: visible; }
+.env.open .sticker { opacity: 0; }
+.tap {
+  display: flex; align-items: flex-start; gap: 0.3rem;
+  font-family: var(--pen); font-size: 1.7rem; line-height: 1;
+  color: var(--on-red);
+  margin: 0;
+  transition: opacity 0.3s;
+}
+.tap svg { width: 2rem; height: 2.4rem; margin-top: -1.2rem; }
+
+/* Notebook page */
+#reader > .paper { margin: auto; }
+.paper {
+  position: relative;
+  width: min(92vw, 21.5rem);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, transparent 2.55rem, var(--margin) 2.55rem, var(--margin) calc(2.55rem + 1.5px), transparent calc(2.55rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), var(--line) calc(var(--lh) - 1px), var(--line) var(--lh));
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: var(--lh);
+  padding: var(--lh) 1.1rem 0 3.2rem;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15), 0 10px 22px rgba(60, 0, 6, 0.35);
+  min-width: 0;
+}
+.paper::before, .paper::after {
+  content: "";
+  position: absolute; left: 0.8rem;
+  width: 0.85rem; height: 0.85rem; border-radius: 50%;
+  background: var(--red);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.paper::before { top: calc(var(--lh) * 1.5); }
+.paper::after { top: calc(var(--lh) * 6.5); }
+
+.page.enter { animation: fadeIn 0.35s ease both; }
+.paper h2 {
+  position: relative;
+  font-weight: 400;
+  font-size: 2.25rem;
+  line-height: calc(var(--lh) * 2);
+  margin: 0;
+}
+.paper h2::after {
+  content: "";
+  position: absolute; left: 0; bottom: 0.65rem;
+  width: 8rem; height: 8px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'><path d='M2 5 C 18 1, 36 7, 58 4 S 98 2, 118 5' stroke='%23b51f29' fill='none' stroke-width='2' stroke-linecap='round'/></svg>") no-repeat;
+  background-size: 100% 100%;
+}
+.paper p { margin: 0 0 var(--lh); }
+.paper p.sign { font-size: 1.7rem; margin-bottom: 0; }
+.paper p.sign span { color: #4c5788; font-size: 1.15rem; margin-right: 0.35rem; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; height: calc(var(--lh) * 1.5); margin-top: var(--lh); }
+.foot button {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: none; border: 0; padding: 0.2rem 0;
+  font-size: 1.35rem; color: var(--ink);
+  cursor: pointer;
+}
+.foot button:hover { text-decoration: underline wavy var(--red); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.foot svg { width: 1.7rem; height: 0.8rem; overflow: visible; }
+.pnum { font-family: var(--pen); font-size: 1.5rem; color: #4c5788; }
+
+/* Bouquet, drawn on the page */
+.bouquet { display: block; width: 11.5rem; margin: 0 auto; cursor: pointer; }
+.bouquet svg { display: block; width: 100%; height: auto; overflow: visible; filter: url(#wob); }
+.b-stem { stroke-dasharray: 1; }
+.play .b-stem { animation: drawIn 0.8s ease-out both; animation-delay: var(--d); }
+.play .b-head, .play .b-leaf { animation: popIn 0.8s cubic-bezier(0.2, 1.35, 0.4, 1) both; animation-delay: var(--d); }
+.play .b-cone, .play .b-ribbon { animation: coneIn 0.7s ease-out both; animation-delay: var(--d); }
+@keyframes drawIn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes coneIn { from { opacity: 0.001; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.caption { font-family: var(--pen); font-size: 1.4rem; line-height: 1; text-align: center; color: #4c5788; margin: 0.4rem 0 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .play *, .page.enter, .fade-in, .leave { animation: none !important; }
+  .env.open .env-letter, .flap { transition: none; }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wob2" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<section class="screen" id="lock">
+  <form class="note" id="lockForm" autocomplete="off">
+    <span class="tape"></span>
+    <p class="note-title">jzone's message</p>
+    <label for="pw">hulaan mo nalang yung password</label>
+    <input id="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="unlockBtn" type="submit">open</button>
+  </form>
+</section>
+
+<section class="screen" id="envScreen" hidden>
+  <div class="env-wrap">
+    <button class="env" id="env" type="button" aria-label="Open the envelope">
+      <div class="env-back"></div>
+      <div class="env-letter">for you</div>
+      <svg class="env-front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+        <g style="filter:url(#wob2)">
+          <polygon points="0,200 150,104 300,200" style="fill:var(--env);stroke:var(--env-edge)" stroke-width="1.5"/>
+          <polygon points="0,0 150,112 0,200" style="fill:var(--env-side);stroke:var(--env-edge)" stroke-width="1.5"/>
+          <polygon points="300,0 150,112 300,200" style="fill:var(--env-side);stroke:var(--env-edge)" stroke-width="1.5"/>
+        </g>
+      </svg>
+      <div class="flap" aria-hidden="true">
+        <svg class="face f-front" viewBox="0 0 300 200" preserveAspectRatio="none">
+          <polygon points="0,0 300,0 150,115" style="fill:var(--env);stroke:var(--env-edge);filter:url(#wob2)" stroke-width="1.5"/>
+        </svg>
+        <svg class="face f-back" viewBox="0 0 300 200" preserveAspectRatio="none">
+          <defs>
+            <pattern id="lin" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="10" height="10" fill="#b8363f"/><rect width="5" height="10" fill="#a42d36"/>
+            </pattern>
+          </defs>
+          <polygon points="0,0 300,0 150,115" fill="url(#lin)" style="stroke:var(--env-edge);filter:url(#wob2)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="sticker" aria-hidden="true">
+        <svg viewBox="0 0 24 22"><path d="M12 20.5 C5 15 2 11.5 2.3 8 C2.6 4.8 5 3 7.4 3.2 C9.4 3.4 11 4.6 12 6.4 C13.2 4.4 15 3.1 17 3.3 C19.6 3.5 21.8 5.6 21.6 8.4 C21.3 11.8 18.6 15.2 12 20.5 Z" style="fill:#d0212d;stroke:#7a0f18;filter:url(#wob)" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.2 6.6 C7 5.8 8.2 5.8 8.9 6.4" fill="none" stroke="#f6a1a6" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+    </button>
+    <p class="tap" id="envHint">
+      <svg viewBox="0 0 30 36" aria-hidden="true"><path d="M24 33 C 8 30, 4 18, 12 5 M5 11 L12 4 L16 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>open it</span>
+    </p>
+  </div>
+</section>
+
+<section class="screen" id="reader" hidden>
+  <main class="paper">
+    <div class="page enter" id="page" aria-live="polite"></div>
+    <div class="foot">
+      <button class="back" id="back" type="button">
+        <svg viewBox="0 0 28 12" aria-hidden="true"><path d="M27 6 C 20 4, 12 8, 3 6 M8 1.5 L2.5 6 L8 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>back</span>
+      </button>
+      <span class="pnum" id="pnum">1</span>
+      <button class="next" id="next" type="button">
+        <span id="nextLabel">next</span>
+        <svg viewBox="0 0 28 12" aria-hidden="true"><path d="M1 6 C 8 4, 16 8, 25 6 M20 1.5 L25.5 6 L20 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </main>
+</section>
+
+<script>
+(function () {
+  var SALT = "mflC9Hs85uL7NgtjHCzANA==", IV = "7uCrmv3J0uuIFZhp", CT = "yB/pvqqwFGHzS0cATBM2ODy8fwP/a0FG93+7DWP1tU2Lpw6aWNwI1Ptoy/PpdTbpgpkV5JbC8pLOmhZ7rtaASzo3jCMOb69aSp5//fI8S2GF7DRnuu++NpuzzDzw0xjukObZEpUuq3MCkO7mro7mSQCqYLUEHo32N/eTDuX5TysFSBLAKzIPWix3K2pJIjpghwTgm/46Z5xe0uqtr6JJ4+a9nTzzNu8Q1J87Xrdp5rvd8ZM8119TLKROaHSRX7aj9kaGpsMCGVc1Z3yQQsGxGkTYM2qaPZWed09f/95JXuN3UYkurUvxF+muGXJWxwFphXALfVotGigkyz+/c1RFWIc5mogJ267m8NEUrzGvnHDwKd6Orjsc5D8o+yRxQ7uUjqQSYac2eDZpaQaICOGXd5wmeerypZiUD82T/pxeFZKaCvou/g4p1jKgt68ESOFABFolwqPhx4eji0WblDkifS266qP9SRGHfRDavqcDSK9YNMn3RlGPhcYSZlgrfhs07WcVdzA7WidWZpNeojQwmSU/8XYAxZKWr0o6vv3kELNPHKzOX0hWE2t+uHTbVKZiAITT6EVXAUgATVKFjzC7HAF820XUl4iybE3tNdbPoW5YyLb3roqHc3XKrbdGjB9cdpIw1yMSOPuSettM1Mdfw8EgsWRUSc/IHcy6QyUK90qgvoa4go8GMo19Gxgu60mlbSD9FsaNHB0WTp3xZKygqT9/NAn5NN44rMQqYz6TGCdvdigMfPWr0RCUrJCmctfkGfKEsIflxRbjT22gotoSQsm09fuFhRRT4fhOZYS83ZmJ8653R/K72lGz3lsldHHuiY00dVvwEYUis8KqnpubYS0x8RPJFdwX3kQT56uKE+qjA1YX+eOZR6lmeeDvjCgUfNcdCP3KFVfAvGWF0WPuyJIEHFqhlD5j8Mvf2q7AZmSznzkBt9OwchW3Kqk/QjV17lH7Bslf6l8ObbxpzqulsyDfopCa4AVeQMvz8sTA8LYID9pbt86J/sDVm6t0zP1UrD9HHyqOnwNHsYIfpWrRTd009YxN1KDBDRfSxskn+48I7xdQD5hj0vVrVifXupMbdVrI5hLtvfXUsVc4Gqe32H/C/H+n1F26HOW38F99f6xACbdh2ofMiUF3ZIg+hQMHJqW5mewnSS7zTfTbAeODoNoiSjVQE4qWo8GkqdIhSqT/6ASqFb2afDuNBqLvIf0PzZVOubWFEKxzUISYURMM2c6MpYwKYa2DqnEiS2kD+ACD/ofdOM/q+jLDnK6K6O/Rd0BzgTI341ggD+51rbkF3GyHgR+QHUrI", ITER = 150000;
+
+  var lock = document.getElementById("lock");
+  var form = document.getElementById("lockForm");
+  var pw = document.getElementById("pw");
+  var err = document.getElementById("err");
+  var unlockBtn = document.getElementById("unlockBtn");
+  var envScreen = document.getElementById("envScreen");
+  var env = document.getElementById("env");
+  var envHint = document.getElementById("envHint");
+  var reader = document.getElementById("reader");
+  var pageEl = document.getElementById("page");
+  var pnum = document.getElementById("pnum");
+  var nextBtn = document.getElementById("next");
+  var nextLabel = document.getElementById("nextLabel");
+  var backBtn = document.getElementById("back");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var pages = [], cur = 0, opened = false;
+
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+
+  async function decrypt(password) {
+    var enc = new TextEncoder();
+    var km = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(SALT), iterations: ITER, hash: "SHA-256" },
+      km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(IV) }, key, b64(CT));
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    err.textContent = "";
+    var value = pw.value.trim().toLowerCase();
+    if (!value) return;
+    if (!(window.crypto && crypto.subtle)) { err.textContent = "this browser can't open it, try another"; return; }
+    unlockBtn.disabled = true;
+    try {
+      pages = await decrypt(value);
+    } catch (x) {
+      err.textContent = "nope, try again";
+      pw.select();
+      unlockBtn.disabled = false;
+      return;
+    }
+    pw.value = "";
+    lock.hidden = true;
+    envScreen.hidden = false;
+    envScreen.classList.add("fade-in");
+    env.focus({ preventScroll: true });
+  });
+
+  env.addEventListener("click", function () {
+    if (opened) return;
+    opened = true;
+    env.classList.add("open");
+    envHint.style.opacity = "0";
+    setTimeout(function () { envScreen.classList.add("leave"); }, reduce ? 0 : 1900);
+    setTimeout(function () {
+      envScreen.hidden = true;
+      reader.hidden = false;
+      reader.classList.add("fade-in");
+      render();
+    }, reduce ? 30 : 2400);
+  });
+
+  function render() {
+    var p = pages[cur];
+    pageEl.classList.remove("enter");
+    pageEl.innerHTML = (p.h ? "<h2>" + p.h + "</h2>" : "") + p.html;
+    void pageEl.offsetWidth;
+    pageEl.classList.add("enter");
+    pnum.textContent = String(cur + 1);
+    backBtn.style.visibility = cur === 0 ? "hidden" : "visible";
+    nextBtn.style.visibility = cur === pages.length - 1 ? "hidden" : "visible";
+    nextLabel.textContent = cur === 0 ? "keep reading" : "next";
+    reader.scrollTop = 0;
+    var slot = document.getElementById("bouquet");
+    if (slot) {
+      slot.innerHTML = bouquetSVG();
+      slot.addEventListener("click", replay);
+      slot.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); replay(); } });
+    }
+  }
+
+  function go(i) {
+    if (i < 0 || i >= pages.length || i === cur) return;
+    cur = i;
+    render();
+  }
+  nextBtn.addEventListener("click", function () { go(cur + 1); });
+  backBtn.addEventListener("click", function () { go(cur - 1); });
+  document.addEventListener("keydown", function (e) {
+    if (reader.hidden) return;
+    if (e.key === "ArrowRight") go(cur + 1);
+    if (e.key === "ArrowLeft") go(cur - 1);
+  });
+
+  /* Bouquet, drawn in pen and marker */
+  var PEN = 'stroke="#1d2a5c" stroke-width="1.3" stroke-linejoin="round"';
+
+  function petals(kind) {
+    var out = "", i, n;
+    if (kind.indexOf("daisy") === 0) {
+      n = 11;
+      var col = kind === "daisyWhite" ? "var(--f-white)" : "var(--f-butter)";
+      for (i = 0; i < n; i++) out += '<ellipse cx="0" cy="-17" rx="4.8" ry="15" transform="rotate(' + (i * 360 / n).toFixed(1) + ')" style="fill:' + col + '" ' + PEN + '/>';
+      out += '<circle r="7.5" style="fill:var(--f-heart)" ' + PEN + '/>';
+    } else {
+      n = 5;
+      var c2 = kind === "bloomCoral" ? "var(--f-coral)" : "var(--f-pink)";
+      for (i = 0; i < n; i++) out += '<ellipse cx="0" cy="-13" rx="11" ry="14" transform="rotate(' + (i * 72 + 8) + ')" style="fill:' + c2 + '" ' + PEN + '/>';
+      out += '<circle r="7" style="fill:var(--f-butter)" ' + PEN + '/>';
+    }
+    return out;
+  }
+
+  function bouquetSVG() {
+    var heads = [
+      { x: 130, y: 64, k: "daisyWhite", s: 1.2, d: 0.9 },
+      { x: 78, y: 98, k: "bloomPink", s: 1.05, d: 1.05 },
+      { x: 182, y: 96, k: "bloomCoral", s: 1.05, d: 1.2 },
+      { x: 40, y: 150, k: "daisyButter", s: 0.95, d: 1.35 },
+      { x: 220, y: 148, k: "daisyWhite", s: 0.95, d: 1.5 },
+      { x: 108, y: 132, k: "bloomCoral", s: 0.92, d: 1.65 },
+      { x: 154, y: 134, k: "daisyButter", s: 0.9, d: 1.8 }
+    ];
+    var leaves = [
+      { x: 58, y: 182, r: -52 }, { x: 202, y: 180, r: 52 }, { x: 90, y: 168, r: -24 },
+      { x: 170, y: 168, r: 24 }, { x: 34, y: 196, r: -74 }, { x: 226, y: 194, r: 74 }
+    ];
+    var o = '<svg class="play" viewBox="0 0 260 320" aria-hidden="true">';
+    leaves.forEach(function (l, i) {
+      o += '<g class="b-leaf" style="transform-origin:' + l.x + 'px ' + l.y + 'px;--d:' + (0.35 + i * 0.07).toFixed(2) + 's">' +
+        '<path d="M0 0 C -15 -16 -11 -42 0 -58 C 11 -42 15 -16 0 0 Z" transform="translate(' + l.x + ' ' + l.y + ') rotate(' + l.r + ')" style="fill:var(--leaf)" ' + PEN + '/></g>';
+    });
+    heads.forEach(function (h) {
+      o += '<path class="b-stem" pathLength="1" d="M130 240 Q ' + ((130 + h.x) / 2) + ' ' + ((240 + h.y) / 2 + 22) + ' ' + h.x + ' ' + h.y + '" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--stem);--d:' + (h.d - 0.5).toFixed(2) + 's"/>';
+    });
+    heads.forEach(function (h) {
+      o += '<g class="b-head" style="transform-origin:' + h.x + 'px ' + h.y + 'px;--d:' + h.d + 's"><g transform="translate(' + h.x + ' ' + h.y + ') scale(' + h.s + ')">' + petals(h.k) + '</g></g>';
+    });
+    o += '<g class="b-cone" style="--d:0.1s">' +
+      '<path d="M52 186 Q130 216 208 186 L130 310 Z" style="fill:var(--wrap)" ' + PEN + '/>' +
+      '<path d="M52 186 Q92 204 130 208 L130 310 Z" style="fill:var(--wrap-2)" ' + PEN + '/></g>';
+    o += '<g class="b-ribbon" style="--d:0.3s">' +
+      '<path d="M130 207 C 98 180 72 204 102 220 C 114 224 124 215 130 207 Z" style="fill:var(--ribbon)" ' + PEN + '/>' +
+      '<path d="M130 207 C 162 180 188 204 158 220 C 146 224 136 215 130 207 Z" style="fill:var(--ribbon)" ' + PEN + '/>' +
+      '<path d="M124 212 L108 256 L121 249 L128 262 L133 214 Z" style="fill:var(--ribbon)" ' + PEN + '/>' +
+      '<path d="M136 212 L152 256 L139 249 L132 262 L127 214 Z" style="fill:var(--ribbon)" ' + PEN + '/>' +
+      '<circle cx="130" cy="209" r="7" style="fill:var(--ribbon)" ' + PEN + '/></g>';
+    return o + "</svg>";
+  }
+
+  function replay() {
+    var s = document.querySelector("#bouquet svg");
+    if (!s) return;
+    s.classList.remove("play");
+    void s.getBoundingClientRect();
+    s.classList.add("play");
+  }
+})();
+</script>
+</body>
+</html>
